@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Epix.imp - Catálogo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#050607;--metal:#cfcfcf;--accent:#e6e6e6;--glass: rgba(255,255,255,0.03);--card: rgba(255,255,255,0.02);--radius:14px;--shadow: 0 6px 30px rgba(0,0,0,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#030405 0%, #07080a 60%);color:var(--accent);font-family:Montserrat,system-ui,Arial;}
+    header{padding:28px 30px 18px;border-bottom:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(2px);position:sticky;top:0;z-index:50}
+    .top{display:flex;gap:20px;align-items:center}
+    .logo{display:flex;align-items:center;gap:14px}
+    .logo img{height:66px;width:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.7));}
+    .site-title{font-family:Playfair Display,serif;font-size:28px;color:var(--metal);text-shadow:0 2px 6px rgba(0,0,0,0.6)}
+    .banner{margin:20px auto 28px;max-width:1200px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:22px;border-radius:16px;box-shadow:var(--shadow);display:flex;gap:18px;align-items:center}
+    .banner .left{flex:1}
+    .banner h1{margin:0;font-size:22px;color:var(--metal);font-weight:700}
+    .banner p{margin:6px 0 0;color:#dcdcdc;opacity:0.95}
+    .banner .rate{margin-top:8px;font-weight:600}
+    .controls{max-width:1200px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:0 6px}
+    .filters{display:flex;gap:8px;align-items:center}
+    .search{background:var(--glass);padding:8px;border-radius:10px;display:flex;align-items:center;gap:8px}
+    .search input{background:transparent;border:0;color:var(--accent);outline:none;width:260px}
+    .categories{display:flex;gap:8px}
+    .cat-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;color:var(--accent);cursor:pointer}
+    .cat-btn.active{border-color:var(--metal);box-shadow:0 4px 18px rgba(0,0,0,0.5);}
+    main{max-width:1200px;margin:18px auto;padding:6px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{background:var(--card);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02);transition:transform .25s,box-shadow .25s;cursor:pointer}
+    .card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+    .product-img{height:220px;border-radius:10px;background:linear-gradient(180deg,rgba(0,0,0,0.35),rgba(255,255,255,0.02));display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .product-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+    .card:hover .product-img img{transform:scale(1.06)}
+    .meta{margin-top:10px}
+    .meta h3{margin:0;font-size:16px;color:var(--metal)}
+    .meta p{margin:6px 0 0;font-size:13px;color:#cfcfcf;opacity:0.9}
+    .price{margin-top:10px;font-weight:700}
+    .price small{display:block;font-weight:400;color:#bdbdbd}
+    /* --- Modal con fondo opaco --- */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#000;}
+    .modal.open{display:flex}
+    .modal .box{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:14px;max-width:920px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .modal .box img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+    .modal .box .info{color:#e6e6e6}
+    .close{position:absolute;top:20px;right:24px;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
+    .admin-panel{position:fixed;right:18px;bottom:18px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .admin-panel button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 10px;border-radius:8px;color:var(--accent)}
+    .admin-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
+    .admin-modal.open{display:flex}
+    .admin-modal .box{background:#0b0b0c;padding:18px;border-radius:12px;max-width:920px;width:100%;}
+    .form-row{display:flex;gap:8px;margin-bottom:8px}
+    .form-row input,.form-row textarea,.form-row select{flex:1;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--accent)}
+    .small{width:140px}
+    footer{text-align:center;padding:26px;color:#9e9e9e}
+    .pill{background:rgba(255,255,255,0.02);padding:6px 8px;border-radius:999px;font-size:13px}
+    @media(max-width:780px){.banner{flex-direction:column;align-items:flex-start}.modal .box{grid-template-columns:1fr}.product-img{height:180px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="logo">
+        <img src="epix.png" alt="logo">
+        <div>
+          <div class="site-title">Epix.imp</div>
+          <div style="font-size:12px;color:#cfcfcf">Importados de Paraguay • Precios en USDT</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:12px;align-items:center">
+        <div class="pill" id="rateBox">Dólar cripto: cargando...</div>
+        <div style="font-size:13px;color:#bdbdbd">Última actualización: <span id="lastUpdate">--</span></div>
+      </div>
+    </div>
+    <div style="height:6px"></div>
+    <div class="controls">
+      <div class="filters">
+        <div class="search">
+          <input id="searchInput" placeholder="Buscar producto..." />
+        </div>
+        <div class="categories" id="categories"></div>
+      </div>
+      <div>
+        <button class="cat-btn" id="btnAll">Ver todo</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner">
+    <div class="left">
+      <h1>Traemos importados de Paraguay al mejor precio.</h1>
+      <p>Los precios cambian según el dólar del momento. Si hay algún producto que te interesa y no está en la web, consúltanos y lo conseguimos por encargo. Pagás solo cuando el producto llega.</p>
+      <div class="rate">Precio base: <strong id="rateText">—</strong></div>
+    </div>
+    <div style="width:260px;display:flex;align-items:center;justify-content:center">
+      <img src="banner.jpg" alt="banner art" style="max-width:100%;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.6)">
+    </div>
+  </div>
+
+  <main>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <footer>
+    <small>Catálogo digital - Epix.imp • Precios base en USDT. Conversión automática cada 5 minutos.</small>
+  </footer>
+
+  <!-- product modal -->
+  <div class="modal" id="modal">
+    <button class="close" id="closeModal">✕</button>
+    <div class="box">
+      <img id="modalImg" src="" alt="">
+      <div class="info">
+        <h2 id="modalTitle"></h2>
+        <p id="modalDesc"></p>
+        <div class="price" id="modalPrice"></div>
+        <div style="margin-top:12px">
+          <button id="addCart" style="padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#262626,#111);border:1px solid rgba(255,255,255,0.04);color:var(--metal)">Consultar / Encargar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- admin quick -->
+  <div class="admin-panel">
+    <button id="openAdmin">Admin</button>
+  </div>
+
+  <div class="admin-modal" id="adminModal">
+    <div class="box">
+      <h3 style="margin-top:0">Panel de administración</h3>
+      <div id="adminContent"></div>
+      <div style="text-align:right;margin-top:8px">
+        <button id="closeAdmin">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
